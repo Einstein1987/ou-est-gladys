@@ -1,0 +1,60 @@
+{
+  "id": "ou-est-gladys",
+  "name": "Où est Gladys ? Quiz & Vol",
+  "short_name": "Où est Gladys ?",
+  "description": "Révise l'électricité en 5e : réponds aux questions pour recharger ton drone, puis survole la ville pour retrouver Gladys.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12243f",
+  "theme_color": "#12243f",
+  "categories": [
+    "education",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/icone-masque-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icones/icone-masque-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icones/capture-telephone.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "La recherche en ville"
+    },
+    {
+      "src": "icones/capture-ordinateur.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Le menu des missions"
+    }
+  ]
+}
