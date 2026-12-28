@@ -48,7 +48,7 @@ button:focus-visible{outline:4px solid var(--volt);outline-offset:2px}
 @media(max-height:480px) and (min-width:560px){#lv{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#menu h1{font-size:34px}#menu h2{font-size:20px}#lv span{padding:5px 7px;font-size:13px}#lv b{font-size:14px}#lv i{font-size:13px}}
 </style>
 <section class="view on" id="menu">
- <header><div><h1>Où est Gladys ?</h1><h2>Quiz &amp; Vol</h2><p>Score total : <span id="tot">0</span> points</p></div>
+ <header><div><h1>Où est Gladys ?</h1><h2>Quiz &amp; Drone</h2><p>Score total : <span id="tot">0</span> points</p></div>
  <div class="opts"><button id="bHist">L'histoire</button><button id="bMe">Mon pilote</button><button id="bCl" hidden>Classement</button><button id="bSon">Son : oui</button></div></header>
  <div id="lv"></div>
 </section>
@@ -331,7 +331,7 @@ function menu(){mode="menu";paused=false;C=ville(lvl);D={x:C.w/2,y:C.h/2,vx:0,vy
  const av=suivante();$("lv").innerHTML=MISSIONS.map((n,i)=>`<button data-i="${i}" ${ouverte(i)?"":"disabled"}><canvas width="320" height="180"></canvas><span><b>${i+1}. ${n.titre}</b>${n.sous}<i class="${i==av?"av":""}">${!ouverte(i)?"Termine les 5 missions":save.best[i]?"Record : "+save.best[i]:i==av?"À suivre":"À découvrir"}</i></span></button>`).join("");
  $("lv").querySelectorAll("canvas").forEach((c,i)=>c.getContext("2d").drawImage(vignette(i),0,0));$("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>{audio();start(+b.dataset.i)});show("menu")}
 function opts(){$("bSon").textContent="Son : "+(save.son?"oui":"non")}$("bSon").onclick=()=>{save.son=!save.son;audio();opts();store()};
-function histoire(){mode="info";panel("Où est Gladys ?",`<p class="st">Quiz &amp; Vol</p><div class="duo"><canvas id="av" width="400" height="400"></canvas><div>${HISTOIRE}</div></div>`,[save.me?["Menu",menu]:["Choisir mon pilote",perso]]);
+function histoire(){mode="info";panel("Où est Gladys ?",`<p class="st">Quiz &amp; Drone</p><div class="duo"><canvas id="av" width="400" height="400"></canvas><div>${HISTOIRE}</div></div>`,[save.me?["Menu",menu]:["Choisir mon pilote",perso]]);
  const c=$("av").getContext("2d");c.fillStyle="#ffd02e";c.fillRect(0,0,400,400);c.save();c.translate(195,200);c.scale(8.2,8.2);box(c,11,-5,16,11,3,"#8a4f2a");pieton(c,{k:"#5b2d91",h:"#2a1c35",p:0},0);parapluie(c,"#8a3fd1",1);c.restore()}
 $("bHist").onclick=histoire;
 function perso(){mode="info";const m={...MOI,...save.me},pal=(k,l)=>`<fieldset role="radiogroup" aria-label="${l}"><legend>${l}</legend>${LOOK[k].map((c,i)=>`<button role="radio" data-k="${k}" data-v="${i}" aria-label="${c[1]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</fieldset>`;

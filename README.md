@@ -1,4 +1,4 @@
-# Où est Gladys ? Quiz & Vol
+# Où est Gladys ? Quiz & Drone
 
 Jeu de révision de physique-chimie pour la 5e (électricité) : des questions pour recharger la batterie d'un drone, puis la recherche de Gladys au-dessus de la ville.
 
