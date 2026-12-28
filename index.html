@@ -37,10 +37,12 @@ button:focus-visible{outline:4px solid var(--volt);outline-offset:2px}
 .opts{display:flex;gap:8px;flex-wrap:wrap}.opts button{background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;font-size:15px}
 #lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 #lv button{background:var(--paper);border-radius:18px;padding:0;overflow:hidden;text-align:left;box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;border:3px solid var(--ink)}
-#lv button:hover{transform:translateY(-4px)}
+#lv button:hover:not([disabled]){transform:translateY(-4px)}
+#lv button[disabled]{cursor:not-allowed}#lv button[disabled] canvas{filter:grayscale(1) opacity(.5)}
+#lv i.av{background:var(--volt);color:var(--ink);border-radius:8px;padding:2px 8px;width:fit-content}
 #lv canvas{width:100%;aspect-ratio:16/9;display:block}
 #lv span{padding:8px 10px 10px;display:block;font-size:15px;line-height:1.2}#lv b{display:block;font-size:16px}
-#lv i{font-style:normal;font-weight:700;color:#4c5f7c;display:block;margin-top:4px;font-size:14px}
+#lv i:not(.av){color:#4c5f7c}#lv i{font-style:normal;font-weight:700;display:block;margin-top:4px;font-size:14px}
 @media(max-width:900px){#lv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){#lv{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(max-height:480px) and (min-width:560px){#lv{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#menu h1{font-size:34px}#menu h2{font-size:20px}#lv span{padding:5px 7px;font-size:13px}#lv b{font-size:14px}#lv i{font-size:13px}}
@@ -326,7 +328,7 @@ function panel(t,html,acts){$("it").textContent=t;$("ib").innerHTML=html;$("ia")
 function size(){const w=innerWidth||800,h=innerHeight||600,d=Math.min(devicePixelRatio||1,2);if(w>=h){H=600;W=H*w/h;if(W>1240){W=1240;H=W*h/w}}else{W=540;H=W*h/w}K=w/W*d;cv.width=w*d;cv.height=h*d;oy=w>=h?.42:.45}
 const TB=[];function vignette(i){if(!TB[i]){const c=document.createElement("canvas");c.width=320;c.height=180;const x=c.getContext("2d"),o=[W,H,Z,cam,oy];const v=ville(i),h=v.hid.find(p=>p[0]>700&&p[1]>600)||v.hid[0];W=320;H=180;Z=.46;oy=.5;cam={x:h[0]-50,y:h[1]+20};monde(x,v,3,{x:h[0],y:h[1]});dessineDrone(x,130,112,.62,0,0,.1,true);[W,H,Z,cam,oy]=o;TB[i]=c}return TB[i]}
 function menu(){mode="menu";paused=false;C=ville(lvl);D={x:C.w/2,y:C.h/2,vx:0,vy:0};$("tot").textContent=total();
- $("lv").innerHTML=MISSIONS.map((n,i)=>`<button data-i="${i}"><canvas width="320" height="180"></canvas><span><b>${i+1}. ${n.titre}</b>${n.sous}<i>${save.best[i]?"Record : "+save.best[i]:"À découvrir"}</i></span></button>`).join("");
+ const av=suivante();$("lv").innerHTML=MISSIONS.map((n,i)=>`<button data-i="${i}" ${ouverte(i)?"":"disabled"}><canvas width="320" height="180"></canvas><span><b>${i+1}. ${n.titre}</b>${n.sous}<i class="${i==av?"av":""}">${!ouverte(i)?"Termine les 5 missions":save.best[i]?"Record : "+save.best[i]:i==av?"À suivre":"À découvrir"}</i></span></button>`).join("");
  $("lv").querySelectorAll("canvas").forEach((c,i)=>c.getContext("2d").drawImage(vignette(i),0,0));$("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>{audio();start(+b.dataset.i)});show("menu")}
 function opts(){$("bSon").textContent="Son : "+(save.son?"oui":"non")}$("bSon").onclick=()=>{save.son=!save.son;audio();opts();store()};
 function histoire(){mode="info";panel("Où est Gladys ?",`<p class="st">Quiz &amp; Vol</p><div class="duo"><canvas id="av" width="400" height="400"></canvas><div>${HISTOIRE}</div></div>`,[save.me?["Menu",menu]:["Choisir mon pilote",perso]]);
@@ -361,6 +363,10 @@ async function clAct(a){if(clOcc)return;clOcc=a;clMaj();const e=t=>{if($("clE"))
  catch(x){e(a=="top"?"Classement indisponible pour le moment. Vérifie ta connexion.":x.message=="occupe"?"Beaucoup de joueurs envoient leur score. Réessaie dans un instant.":a=="score"?"Envoi impossible pour le moment. Ton score reste enregistré sur cet appareil : réessaie plus tard.":"Suppression impossible pour le moment. Réessaie plus tard.")}
  clOcc=false;clMaj()}
 $("bCl").hidden=!CLASSEMENT_URL;$("bCl").onclick=classement;
+
+/* Missions 1 à 5 libres ; la 6 s'ouvre quand les cinq autres ont été jouées. « À suivre » = première mission pas encore jouée. */
+const ouverte=i=>i<5||save.best[5]>0||save.best.slice(0,5).every(Boolean),suivante=()=>save.best.findIndex(b=>!b),
+ apres=l=>{for(let k=1;k<6;k++){const i=(l+k)%6;if(!save.best[i]&&ouverte(i))return i}return l+1}; // prochaine mission pas encore jouée, sinon la suivante
 
 /* ===== Partie ===== */
 const trajet=(a,b)=>Math.max(0,Math.hypot(a.x-b.x,a.y-b.y)-REGLAGES.rayonScan)/REGLAGES.vitesse;
@@ -421,8 +427,8 @@ function maj(d){if(!paused)time+=d;if(msgT>0&&!paused&&(msgT-=d)<=0)$("msg").sty
    if(!P.fuite){P.fuite=fuir(P.cible.x,P.cible.y);P.vf=0;sfx("down");dire("Elle s'échappe !",3)}P.vf=Math.min(620,P.vf+900*d);P.cible.x+=P.fuite[0]*P.vf*d;P.cible.y+=P.fuite[1]*P.vf*d}Z+=(1.7-Z)*Math.min(1,d*3);for(const p of fx){p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=260*d}if(P.w>(lvl<5?2.8:2.4))bilan()}
  if(mode!="gagne"&&!(mode=="info"&&P&&P.fin))Z=1;cam.x=D.x;cam.y=D.y}
 function gagne(){mode="gagne";P.direct=Math.max(P.direct,trajet(P.dep,P.cible)+REGLAGES.secondesScan+.3);P.w=0;P.fin=1;$("hud").classList.remove("on");sfx("win");dire("Gladys est repérée !",3);fx=calm?[]:Array.from({length:70},()=>({x:W/2,y:H*oy,vx:rand(-330,330),vy:rand(-420,60),k:pick(["#ffd02e","#e8452f","#3ddc97","#5fd0ff","#fff"]),r:rand(4,8)}))}
-function bilan(){mode="info";const s=Math.max(1,Math.round(P.t)),dir=Math.max(1,Math.round(P.direct)),a=Math.round(REGLAGES.pointsTemps*Math.sqrt(Math.min(1,P.direct/P.t))),b=Math.round(REGLAGES.pointsQuiz*P.ok/P.tot),T=a+b,rec=T>save.best[lvl];if(rec){save.best[lvl]=T;store()}const L=lvl;
- panel(L<5?"Gladys s'est échappée !":"Gladys avoue tout !",`<p>${MISSIONS[L].fin}</p><div class="sum"><div><span>Vol : ${s} s (trajet direct : ${dir} s)</span><span>${a}</span></div><div><span>Quiz : ${P.ok} bonnes réponses sur ${P.tot}</span><span>${b}</span></div><div><span>Score sur ${REGLAGES.pointsTemps+REGLAGES.pointsQuiz}</span><span>${T}</span></div></div><p>${rec?"<b>Nouveau record !</b>":"Ton record : "+save.best[L]}</p>${P.miss.size?`<p><b>À retenir</b></p><ul>${[...P.miss].map(m=>`<li>${m}</li>`).join("")}</ul>`:""}`,[...(L<5?[["Mission suivante",()=>start(L+1)]]:[]),["Rejouer",()=>start(L)],...(CLASSEMENT_URL?[["Classement",classement]]:[]),["Menu",menu]])}
+function bilan(){mode="info";const s=Math.max(1,Math.round(P.t)),dir=Math.max(1,Math.round(P.direct)),a=Math.round(REGLAGES.pointsTemps*Math.sqrt(Math.min(1,P.direct/P.t))),b=Math.round(REGLAGES.pointsQuiz*P.ok/P.tot),T=a+b,rec=T>save.best[lvl],av6=ouverte(5);if(rec){save.best[lvl]=T;store()}const L=lvl;
+ panel(L<5?"Gladys s'est échappée !":"Gladys avoue tout !",`<p>${MISSIONS[L].fin}</p><div class="sum"><div><span>Vol : ${s} s (trajet direct : ${dir} s)</span><span>${a}</span></div><div><span>Quiz : ${P.ok} bonnes réponses sur ${P.tot}</span><span>${b}</span></div><div><span>Score sur ${REGLAGES.pointsTemps+REGLAGES.pointsQuiz}</span><span>${T}</span></div></div><p>${!av6&&ouverte(5)?"<b>Bravo, les cinq missions sont terminées : la mission 6 est ouverte !</b></p><p>":""}${rec?"<b>Nouveau record !</b>":"Ton record : "+save.best[L]}</p>${P.miss.size?`<p><b>À retenir</b></p><ul>${[...P.miss].map(m=>`<li>${m}</li>`).join("")}</ul>`:""}`,[...(L<5?[[apres(L)==L+1?"Mission suivante":"Mission "+(apres(L)+1),()=>start(apres(L))]]:[]),["Rejouer",()=>start(L)],...(CLASSEMENT_URL?[["Classement",classement]]:[]),["Menu",menu]])}
 function draw(){const c=cx;c.setTransform(K,0,0,K,0,0);const cible=P&&mode!="menu"?P.cible:null;monde(c,C,time,cible);
  if(mode=="menu"){dessineDrone(c,W/2,H*oy,1,0,0,time,true);return}
  const X=W/2,Y=H*oy,s=D.s==null?1:D.s,vole=["vol","chute","gagne"].includes(mode);if(!vole)return;
