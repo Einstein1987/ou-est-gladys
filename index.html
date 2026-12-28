@@ -33,6 +33,7 @@ button:focus-visible{outline:4px solid var(--volt);outline-offset:2px}
 #menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 #menu h1{font-size:clamp(38px,6.6vw,70px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
 #menu h2{font-size:clamp(22px,3.2vw,34px);color:var(--volt);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;margin-top:4px}
+#menu header p{margin:8px 0 0;background:var(--ink);color:#fff;border-radius:12px;padding:5px 12px;width:fit-content;font-weight:700;font-size:16px}
 .opts{display:flex;gap:8px;flex-wrap:wrap}.opts button{background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;font-size:15px}
 #lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 #lv button{background:var(--paper);border-radius:18px;padding:0;overflow:hidden;text-align:left;box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;border:3px solid var(--ink)}
@@ -45,7 +46,7 @@ button:focus-visible{outline:4px solid var(--volt);outline-offset:2px}
 @media(max-height:480px) and (min-width:560px){#lv{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#menu h1{font-size:34px}#menu h2{font-size:20px}#lv span{padding:5px 7px;font-size:13px}#lv b{font-size:14px}#lv i{font-size:13px}}
 </style>
 <section class="view on" id="menu">
- <header><div><h1>Où est Gladys ?</h1><h2>Quiz &amp; Vol</h2></div>
+ <header><div><h1>Où est Gladys ?</h1><h2>Quiz &amp; Vol</h2><p>Score total : <span id="tot">0</span> points</p></div>
  <div class="opts"><button id="bHist">L'histoire</button><button id="bMe">Mon pilote</button><button id="bCl" hidden>Classement</button><button id="bSon">Son : oui</button></div></header>
  <div id="lv"></div>
 </section>
@@ -324,7 +325,7 @@ function show(v){for(const e of["menu","quiz","info"])$(e).classList.toggle("on"
 function panel(t,html,acts){$("it").textContent=t;$("ib").innerHTML=html;$("ia").replaceChildren(...acts.map(([l,f],i)=>{const b=document.createElement("button");b.className=i?"alt":"go";b.textContent=l;b.onclick=f;return b}));show("info");$("info").scrollTop=0}
 function size(){const w=innerWidth||800,h=innerHeight||600,d=Math.min(devicePixelRatio||1,2);if(w>=h){H=600;W=H*w/h;if(W>1240){W=1240;H=W*h/w}}else{W=540;H=W*h/w}K=w/W*d;cv.width=w*d;cv.height=h*d;oy=w>=h?.42:.45}
 const TB=[];function vignette(i){if(!TB[i]){const c=document.createElement("canvas");c.width=320;c.height=180;const x=c.getContext("2d"),o=[W,H,Z,cam,oy];const v=ville(i),h=v.hid.find(p=>p[0]>700&&p[1]>600)||v.hid[0];W=320;H=180;Z=.46;oy=.5;cam={x:h[0]-50,y:h[1]+20};monde(x,v,3,{x:h[0],y:h[1]});dessineDrone(x,130,112,.62,0,0,.1,true);[W,H,Z,cam,oy]=o;TB[i]=c}return TB[i]}
-function menu(){mode="menu";paused=false;C=ville(lvl);D={x:C.w/2,y:C.h/2,vx:0,vy:0};
+function menu(){mode="menu";paused=false;C=ville(lvl);D={x:C.w/2,y:C.h/2,vx:0,vy:0};$("tot").textContent=total();
  $("lv").innerHTML=MISSIONS.map((n,i)=>`<button data-i="${i}"><canvas width="320" height="180"></canvas><span><b>${i+1}. ${n.titre}</b>${n.sous}<i>${save.best[i]?"Record : "+save.best[i]:"À découvrir"}</i></span></button>`).join("");
  $("lv").querySelectorAll("canvas").forEach((c,i)=>c.getContext("2d").drawImage(vignette(i),0,0));$("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>{audio();start(+b.dataset.i)});show("menu")}
 function opts(){$("bSon").textContent="Son : "+(save.son?"oui":"non")}$("bSon").onclick=()=>{save.son=!save.son;audio();opts();store()};
